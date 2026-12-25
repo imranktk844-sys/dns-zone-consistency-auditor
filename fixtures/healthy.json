@@ -1,0 +1,9 @@
+{"zone":"lab.example","records":[
+ {"name":"lab.example","type":"NS","ttl":3600,"value":"ns.lab.example"},
+ {"name":"ns.lab.example","type":"A","ttl":3600,"value":"192.0.2.53"},
+ {"name":"lab.example","type":"MX","ttl":3600,"value":"mail.lab.example","priority":10},
+ {"name":"mail.lab.example","type":"AAAA","ttl":3600,"value":"2001:db8::25"},
+ {"name":"app.lab.example","type":"A","ttl":300,"value":"192.0.2.10"},
+ {"name":"www.lab.example","type":"CNAME","ttl":300,"value":"app.lab.example"},
+ {"name":"external.lab.example","type":"CNAME","ttl":300,"value":"service.example.net"}
+]}
