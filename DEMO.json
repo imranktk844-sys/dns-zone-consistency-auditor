@@ -1,0 +1,57 @@
+{
+  "zone": "lab.example",
+  "records": 10,
+  "errors": 3,
+  "warnings": 4,
+  "findings": [
+    {
+      "severity": "ERROR",
+      "code": "CNAME_COEXISTS",
+      "owner": "shop.lab.example",
+      "evidence": "CNAME with A",
+      "suggested_check": "Confirm the owner should be an alias or other records, not both."
+    },
+    {
+      "severity": "ERROR",
+      "code": "CNAME_LOOP",
+      "owner": "a.lab.example",
+      "evidence": "a.lab.example -> b.lab.example -> a.lab.example",
+      "suggested_check": "Break the alias cycle by verifying the intended canonical destination."
+    },
+    {
+      "severity": "ERROR",
+      "code": "SERVICE_TARGET_ALIAS",
+      "owner": "lab.example",
+      "evidence": "NS targets CNAME ns.lab.example",
+      "suggested_check": "Verify MX/NS target points directly to a hostname with address records."
+    },
+    {
+      "severity": "WARNING",
+      "code": "CNAME_TARGET_MISSING",
+      "owner": "www.lab.example",
+      "evidence": "Target missing.lab.example absent from snapshot",
+      "suggested_check": "Check complete snapshots and delegation before assuming NXDOMAIN."
+    },
+    {
+      "severity": "WARNING",
+      "code": "DUPLICATE_RECORD",
+      "owner": "app.lab.example",
+      "evidence": "A: 1 duplicate(s)",
+      "suggested_check": "Review duplicate entries before changing the zone."
+    },
+    {
+      "severity": "WARNING",
+      "code": "RRSET_TTL_MISMATCH",
+      "owner": "app.lab.example",
+      "evidence": "A: TTLs [300, 600]",
+      "suggested_check": "Compare TTL values across the complete RRset."
+    },
+    {
+      "severity": "WARNING",
+      "code": "SERVICE_TARGET_NO_ADDRESS",
+      "owner": "lab.example",
+      "evidence": "MX target mail.lab.example lacks A/AAAA in snapshot",
+      "suggested_check": "Check the authoritative address records or delegated child zone."
+    }
+  ]
+}
