@@ -16,7 +16,7 @@ The healthy fixture exits 0. The incident fixture exits 1 and reports 3 errors a
 
 ## Supported input
 
-Exactly `zone` and `records`; records have full owner name, type (A, AAAA, CNAME, NS, MX, TXT), integer TTL, value, and MX priority where applicable. Names are normalized to lowercase, optional final dot removed. The auditor accepts at most 2,000 records / 512 KB. It is not a full DNS zone-file parser and does not support DNSSEC, wildcard owners, SOA or delegated-zone semantics yet.
+Exactly `zone` and `records`; records have full owner name, type (A, AAAA, CNAME, NS, MX, TXT), integer TTL, value, and MX priority where applicable. ASCII names are normalized to lowercase with an optional final dot removed; internationalized hostnames must use punycode. Record types use the documented uppercase names. TXT values may be Unicode strings but unmatched surrogate codepoints are rejected. The auditor accepts at most 2,000 records / 512 KB. It is not a full DNS zone-file parser and does not support DNSSEC, wildcard owners, SOA or delegated-zone semantics yet.
 
 ## Checks
 
@@ -24,10 +24,10 @@ Exactly `zone` and `records`; records have full owner name, type (A, AAAA, CNAME
 - In-zone CNAME target absent from snapshot.
 - Internal MX/NS target is an alias or lacks address records.
 - Apex NS presence, inconsistent RRset TTL and duplicate values.
-- Schema, numeric range, IP family, zone membership and duplicate JSON keys.
+- Schema, bounded UTF-8 input, nonstandard JSON constants, deep/oversized JSON, numeric range, IP family, zone membership and duplicate JSON keys.
 
 Treat absence from an incomplete snapshot as a warning rather than proof of DNS resolution failure. External targets are not resolved or validated; compare with a verified authoritative snapshot before remediation.
 
 ## Evidence
 
-Local Python 3.12: 16 tests passed. `DEMO.json` is actual CLI output. GitHub Actions workflow is provided for later verification; results are not yet claimed. See [project report](PROJECT_REPORT.md).
+Local Python 3.12: 31 tests passed, including a 1,500-alias path, two separate cycles with fan-in, deterministic warning order, case normalization and malformed input rejection. `DEMO.json` is actual CLI output; the hardened auditor produced the identical output. The original 16-test CI run succeeded, and CI for these hardened checks is pending verification. See [project report](PROJECT_REPORT.md).

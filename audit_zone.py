@@ -42,6 +42,8 @@ class Finding:
 def hostname(value: Any) -> str:
     if not isinstance(value, str):
         raise SnapshotError("DNS names must be strings")
+    if not value.isascii():
+        raise SnapshotError("DNS names must use ASCII labels (IDNs must be punycode)")
     value = value.lower().removesuffix(".")
     if not value or len(value) > 253 or any(not LABEL.fullmatch(p) for p in value.split(".")):
         raise SnapshotError(f"Invalid DNS name: {value!r}")
@@ -67,14 +69,19 @@ def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict:
     return out
 
 
+def reject_constant(value: str) -> None:
+    raise SnapshotError(f"Nonstandard JSON constant: {value}")
+
+
 def read_snapshot(path: Path) -> tuple[str, list[Record]]:
     try:
         with path.open("rb") as f:
             raw = f.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise SnapshotError("Snapshot exceeds size limit")
-        doc = json.loads(raw.decode("utf-8"), object_pairs_hook=reject_duplicate_keys)
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        doc = json.loads(raw.decode("utf-8"), object_pairs_hook=reject_duplicate_keys,
+                         parse_constant=reject_constant)
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         raise SnapshotError(str(exc)) from exc
     if not isinstance(doc, dict) or set(doc) != {"zone", "records"}:
         raise SnapshotError("Snapshot requires exactly zone and records")
@@ -111,6 +118,8 @@ def read_snapshot(path: Path) -> tuple[str, list[Record]]:
                     priority = exact_int(obj["priority"], 0, 65535, "MX priority")
             elif not isinstance(value, str):
                 raise SnapshotError("TXT value must be a string")
+            elif any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+                raise SnapshotError("TXT value contains an unpaired Unicode surrogate")
             records.append(Record(owner, kind, ttl, value, priority))
         except (SnapshotError, ValueError) as exc:
             raise SnapshotError(f"Record {idx}: {exc}") from exc
