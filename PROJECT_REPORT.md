@@ -13,7 +13,7 @@ python audit_zone.py fixtures/incident.json --format json
 python -m unittest discover -s tests -v
 ```
 
-On Python 3.12, all 16 test cases passed. Healthy inventory: 7 records, no findings. Incident inventory: 10 records, 3 errors and 4 warnings. The CLI correctly returned 1 for incident and 2 for invalid input. See DEMO.json for the captured output.
+On Python 3.12, all 31 test cases passed. Healthy inventory: 7 records, no findings. Incident inventory: 10 records, 3 errors and 4 warnings. The CLI correctly returned 1 for incident and 2 for invalid input. See DEMO.json for the captured output.
 
 ## Limitations and next round
-The tool cannot prove NXDOMAIN, validate external names, follow delegations, read BIND syntax, or verify live DNS. Next round adds stronger schema guardrails and tests for long/branching chains, case normalization, invalid UTF-8/types, and deterministic warnings. Run CI on the exact committed code, then review documentation and release privacy before publication.
+The tool cannot prove NXDOMAIN, validate external names, follow delegations, read BIND syntax, or verify live DNS. Final hardening adds strict JSON constants and bounded invalid input handling, ASCII hostname normalization, and Unicode TXT validation. New tests cover a 1,500-alias chain, separate cycles and fan-in, deterministic warnings, invalid UTF-8, excessive nesting/size and malformed types. Local tests and both fixtures passed as described above; remote CI for the exact hardened source and release privacy review remain pending.
