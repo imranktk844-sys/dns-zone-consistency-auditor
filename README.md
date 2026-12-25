@@ -30,4 +30,4 @@ Treat absence from an incomplete snapshot as a warning rather than proof of DNS 
 
 ## Evidence
 
-Local Python 3.12: 31 tests passed, including a 1,500-alias path, two separate cycles with fan-in, deterministic warning order, case normalization and malformed input rejection. `DEMO.json` is actual CLI output; the hardened auditor produced the identical output. The original 16-test CI run succeeded, and CI for these hardened checks is pending verification. See [project report](PROJECT_REPORT.md).
+Local Python 3.12: 31 tests passed, including a 1,500-alias path, two separate cycles with fan-in, deterministic warning order, case normalization and malformed input rejection. `DEMO.json` is actual CLI output; the hardened auditor produced the identical output. [GitHub Actions main-branch CI](https://github.com/imranktk844-sys/dns-zone-consistency-auditor/actions/runs/51786989514) passed all 31 tests on Python 3.10 and 3.12. See [project report](PROJECT_REPORT.md).
